@@ -1,8 +1,17 @@
-import json
+import os
+from dotenv import load_dotenv
+
 import streamlit as st
 
 from model import llm
+from parser import PostAnalysis
 from prompt import prompt_template
+
+load_dotenv()
+
+os.environ["LANGCHAIN_TRACING_V2"] = "true"
+os.environ["LANGCHAIN_API_KEY"] = os.getenv("LANGCHAIN_API_KEY")
+os.environ["LANGCHAIN_PROJECT"] = "SocialMedia_Analyzer"
 
 
 def normalize(result):
@@ -82,17 +91,14 @@ if st.button("Analyze"):
 
             prompt = prompt_template.format(post=post)
 
-            response = llm.invoke(prompt)
+            structured_llm = llm.with_structured_output(
+                PostAnalysis
+            )
 
-            content = response.content
+            response = structured_llm.invoke(prompt)
 
-            content = content.replace("```json", "")
-            content = content.replace("```", "")
-            content = content.strip()
+            result = response.model_dump()
 
-            result = json.loads(content)
-
-            # IMPORTANT
             result = normalize(result)
 
             st.success("Analysis Complete")
@@ -100,10 +106,14 @@ if st.button("Analyze"):
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                st.info(f"**Tone**\n\n{result['tone']}")
+                st.info(
+                    f"**Tone**\n\n{result['tone']}"
+                )
 
             with col2:
-                st.info(f"**Intent**\n\n{result['intent']}")
+                st.info(
+                    f"**Intent**\n\n{result['intent']}"
+                )
 
             with col3:
                 st.info(
@@ -117,4 +127,4 @@ if st.button("Analyze"):
                 st.json(result)
 
         except Exception as e:
-            st.error(f"Error: {e}")
+            st.error(f"Error: {str(e)}")

@@ -1,12 +1,9 @@
 from langchain_core.prompts import PromptTemplate
 
 template = """
-You are a JSON classification system.
+You are a social media post analyzer.
 
-TASK:
-Analyze the social media post and classify it.
-
-You MUST return ONLY JSON.
+Analyze the given social media post.
 
 Valid Tone Values:
 ["Positive","Negative","Neutral","Excited","Friendly","Professional"]
@@ -17,25 +14,11 @@ Valid Intent Values:
 Valid Communication Style Values:
 ["Announcement","Question","Call-to-Action","Storytelling","Educational","Complaint"]
 
-RULES:
-- tone MUST be exactly one value from Valid Tone Values
-- intent MUST be exactly one value from Valid Intent Values
-- communication_style MUST be exactly one value from Valid Communication Style Values
-- Do NOT create new labels
-- Do NOT explain
-- Do NOT write sentences for tone, intent, or communication_style
-- Return JSON only
-
-Example Input:
-The website will be under maintenance from 10 PM to 12 AM.
-
-Example Output:
-{
-  "tone":"Neutral",
-  "intent":"Informational",
-  "communication_style":"Announcement",
-  "summary":"The post informs users about scheduled website maintenance."
-}
+Rules:
+- tone must be exactly one valid value
+- intent must be exactly one valid value
+- communication_style must be exactly one valid value
+- summary should be one short sentence
 
 Social Media Post:
 {post}
